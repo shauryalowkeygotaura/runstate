@@ -39,6 +39,26 @@ Notes on the defaults:
 - Delays use full jitter, so a fleet of workers rate-limited on the same tick
   does not come back in lockstep.
 
+## Troubleshooting
+
+**`NameError: name 'fetch' is not defined` in the backoff example.**
+The loop expects your client to supply `fetch` and `url`. It also calls
+`time.sleep`, so import `time`. To check the installed policy without
+a network request or a delay, run:
+
+```python
+from runstate import Policy, delay_for, should_retry
+
+policy = Policy(base=1.0, factor=2.0, max_delay=60.0, attempts=6)
+assert should_retry(429, 1, policy)
+assert not should_retry(451, 1, policy)
+assert delay_for(1, policy, retry_after=90.0) == 60.0
+```
+
+If these checks pass, adapt your client's response to the loop. Supply
+`retry_after` as a number of seconds or `None` when absent. Passing a raw
+header string to `delay_for` can raise a `TypeError`.
+
 ## Checkpoints
 
 ```python
